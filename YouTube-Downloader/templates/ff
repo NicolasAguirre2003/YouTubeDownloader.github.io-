@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Descargador de Música de YouTube</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Descargador de Música de YouTube</h1>
+            <p>Convierte videos de YouTube a archivos MP3</p>
+        </header>
+        
+        <main>
+            <form id="downloadForm">
+                <div class="input-group">
+                    <input type="url" id="urlInput" placeholder="Pega la URL de YouTube aquí" required>
+                    <button type="submit">Descargar</button>
+                </div>
+            </form>
+            
+            <div id="status" class="status hidden">
+                <div class="loader"></div>
+                <p>Procesando tu solicitud...</p>
+            </div>
+            
+            <div id="error" class="error hidden">
+                <p>Ha ocurrido un error. Por favor, verifica la URL e intenta nuevamente.</p>
+            </div>
+        </main>
+        
+        <footer>
+            <p>© 2023 Descargador de Música de YouTube | Usa responsablemente</p>
+        </footer>
+    </div>
+    
+    <script src="/static/script.js"></script>
+</body>
+</html>
+
+codigo py
+
+
+
+from flask import Flask, render_template, request, send_file, after_this_request
+import yt_dlp
+import os
+import re
+
+app = Flask(__name__)
+DOWNLOAD_FOLDER = 'downloads'
+app.config['DOWNLOAD_FOLDER'] = DOWNLOAD_FOLDER
+
+# Crear directorio de descargas si no existe
+if not os.path.exists(DOWNLOAD_FOLDER):
+    os.makedirs(DOWNLOAD_FOLDER)
+
+def sanitize_filename(filename):
+    # Eliminar caracteres no permitidos en nombres de archivo
+    return re.sub(r'[<>:"/\\|?*]', '', filename)
+
+@app.route('/')
+def index():
+    return render_template('index.html')
+
+@app.route('/download', methods=['POST'])
+def download():
+    url = request.form['url']
+    
+    # Opciones para yt-dlp
+    ydl_opts = {
+        'format': 'bestaudio/best',
+        'outtmpl': os.path.join(app.config['DOWNLOAD_FOLDER'], '%(title)s.%(ext)s'),
+        'postprocessors': [{
+            'key': 'FFmpegExtractAudio',
+            'preferredcodec': 'mp3',
+            'preferredquality': '192',
+        }],
+        'quiet': True,
+    }
+    
+    try:
+        with yt_dlp.YoutubeDL(ydl_opts) as ydl:
+            info = ydl.extract_info(url, download=False)
+            filename = ydl.prepare_filename(info)
+            # Descargar el archivo
+            ydl.download([url])
+            
+            # Obtener el nombre del archivo MP3 (reemplaza la extensión original)
+            mp3_filename = os.path.splitext(filename)[0] + '.mp3'
+            sanitized_filename = sanitize_filename(os.path.basename(mp3_filename))
+            full_path = os.path.join(app.config['DOWNLOAD_FOLDER'], sanitized_filename)
+            
+            @after_this_request
+            def remove_file(response):
+                try:
+                    os.remove(full_path)
+                except Exception as error:
+                    app.logger.error("Error removing file", error)
+                return response
+            
+            return send_file(full_path, as_attachment=True, download_name=sanitized_filename)
+    
+    except Exception as e:
+        return f"Error: {str(e)}", 400
+
+if __name__ == '__main__':
+    app.run(debug=True)

@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Descargador de Música de YouTube</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Descargador de Música de YouTube</h1>
+            <p>Convierte videos de YouTube a archivos MP3</p>
+        </header>
+
+        <!-- Anuncio de Google AdSense - Colocado después del encabezado -->
+        <div class="adsense-container">
+            <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9921914527815818"
+                crossorigin="anonymous"></script>
+            <!-- Anuncio de tipo "cafes" -->
+            <ins class="adsbygoogle"
+                style="display:block"
+                data-ad-client="ca-pub-9921914527815818"
+                data-ad-slot="8479857606"
+                data-ad-format="auto"
+                data-full-width-responsive="true"></ins>
+            <script>
+                (adsbygoogle = window.adsbygoogle || []).push({});
+            </script>
+        </div>
+
+        <main>
+            <form id="downloadForm" method="post" action="/download">
+                <div class="input-group">
+                    <input type="text" id="urlInput" name="url" placeholder="Pega la URL de YouTube aquí" required>
+                    <select id="typeSelect" name="type">
+                        <option value="audio">Audio (MP3)</option>
+                        <option value="video">Video (MP4)</option>
+                    </select>
+                    <select id="qualitySelect" name="quality" class="hidden">
+                        <option value="360">360p</option>
+                        <option value="480">480p</option>
+                        <option value="720">720p</option>
+                        <option value="1080">1080p</option>
+                    </select>
+                    <button type="submit">Descargar</button>
+                </div>
+            </form>
+            
+            <div id="status" class="status hidden">
+                <div class="loader"></div>
+                <p>Procesando tu solicitud...</p>
+            </div>
+            
+            <div id="error" class="error hidden">
+                <p>Ha ocurrido un error. Por favor, verifica la URL e intenta nuevamente.</p>
+            </div>
+        </main>
+        
+        <footer>
+            <p>© 2023 Descargador de Música de YouTube | Usa responsablemente</p>
+        </footer>
+    </div>
+    
+    <script src="/static/script.js"></script>
+</body>
+</html>
